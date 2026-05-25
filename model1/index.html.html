@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Распознавание объектов — Teachable Machine</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest/dist/tf.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/image@latest/dist/teachablemachine-image.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --border: #2a2a3a;
+      --accent: #7cffb2;
+      --accent2: #ff6b6b;
+      --accent3: #6b8cff;
+      --text: #e8e8f0;
+      --muted: #6b6b80;
+      --card: #16161f;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Syne', sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Grid background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(124,255,178,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(124,255,178,0.03) 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header */
+    header {
+      margin-bottom: 48px;
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(124,255,178,0.1);
+      border: 1px solid rgba(124,255,178,0.3);
+      color: var(--accent);
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 2px;
+      padding: 4px 14px;
+      border-radius: 2px;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #fff 30%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 15px;
+      font-family: 'Space Mono', monospace;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      margin-bottom: 20px;
+      transition: border-color 0.3s;
+    }
+
+    .card:hover { border-color: rgba(124,255,178,0.3); }
+
+    .card-title {
+      font-size: 12px;
+      font-family: 'Space Mono', monospace;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* Upload area */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      padding: 40px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload-zone::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at center, rgba(124,255,178,0.04) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--accent);
+      background: rgba(124,255,178,0.03);
+    }
+
+    .upload-zone:hover::before, .upload-zone.drag-over::before { opacity: 1; }
+
+    .upload-icon {
+      font-size: 42px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .upload-zone p {
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      line-height: 1.6;
+    }
+
+    .upload-zone p strong { color: var(--text); }
+
+    input[type="file"] { display: none; }
+
+    /* Webcam toggle */
+    .toggle-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      border-radius: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      letter-spacing: 1px;
+    }
+
+    .btn:hover { border-color: var(--accent3); color: var(--text); }
+    .btn.active { border-color: var(--accent); color: var(--accent); background: rgba(124,255,178,0.06); }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: var(--accent);
+      color: #0a0a0f;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      letter-spacing: 1px;
+      transition: all 0.2s;
+      margin-top: 14px;
+    }
+
+    .btn-primary:hover { background: #5df09a; transform: translateY(-1px); }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    /* Preview */
+    #preview-container {
+      display: none;
+      margin-top: 16px;
+      text-align: center;
+    }
+
+    #preview-image {
+      max-width: 100%;
+      max-height: 280px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      object-fit: contain;
+    }
+
+    #webcam-container {
+      display: none;
+      text-align: center;
+    }
+
+    #webcam-container canvas, #webcam-container video {
+      max-width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    /* Results */
+    .result-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .confidence-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .result-item {
+      margin-bottom: 14px;
+    }
+
+    .result-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .class-name {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .class-pct {
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .bar-track {
+      background: var(--border);
+      border-radius: 3px;
+      height: 6px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+      background: linear-gradient(90deg, var(--accent3), var(--accent));
+    }
+
+    .bar-fill.top { background: linear-gradient(90deg, var(--accent), #a0ffce); }
+
+    /* Winner badge */
+    .winner-box {
+      background: rgba(124,255,178,0.08);
+      border: 1px solid rgba(124,255,178,0.3);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .winner-icon { font-size: 32px; }
+
+    .winner-label {
+      font-size: 11px;
+      font-family: 'Space Mono', monospace;
+      color: var(--muted);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .winner-name {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* Status */
+    #status {
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+      padding: 12px;
+      background: var(--surface);
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      margin-top: 16px;
+      display: none;
+    }
+
+    #status.error { color: var(--accent2); border-color: rgba(255,107,107,0.3); }
+    #status.success { color: var(--accent); border-color: rgba(124,255,178,0.3); }
+    #status.loading { color: var(--accent3); border-color: rgba(107,140,255,0.3); }
+
+    /* Placeholder results */
+    #results-placeholder {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .placeholder-icon { font-size: 36px; margin-bottom: 12px; opacity: 0.4; }
+
+    /* Instructions */
+    .step-list {
+      list-style: none;
+      counter-reset: steps;
+    }
+
+    .step-list li {
+      counter-increment: steps;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .step-list li:last-child { border-bottom: none; }
+
+    .step-list li::before {
+      content: counter(steps, decimal-leading-zero);
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--accent);
+      background: rgba(124,255,178,0.1);
+      border: 1px solid rgba(124,255,178,0.2);
+      border-radius: 4px;
+      padding: 2px 6px;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 1px;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .pulse { animation: pulse 1.5s ease-in-out infinite; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div class="badge">Teachable Machine · TensorFlow.js</div>
+    <h1>Распознавание объектов</h1>
+    <p class="subtitle">// нейросеть на базе вашей модели</p>
+  </header>
+
+  <!-- Instructions -->
+  <div class="card">
+    <div class="card-title">Инструкция по подключению модели</div>
+    <ul class="step-list">
+      <li>Обучите модель на <strong>teachablemachine.withgoogle.com</strong></li>
+      <li>Нажмите <strong>«Export Model» → TensorFlow.js → Download»</strong></li>
+      <li>Распакуйте архив в папку <strong>model/</strong> рядом с этим файлом</li>
+      <li>Структура: <code style="font-family:monospace;color:var(--accent)">model/model.json · metadata.json · weights.bin</code></li>
+      <li>Откройте этот файл через локальный сервер или <strong>браузер напрямую</strong></li>
+    </ul>
+  </div>
+
+  <!-- Source selection -->
+  <div class="card">
+    <div class="card-title">Источник изображения</div>
+    <div class="toggle-row">
+      <button class="btn active" id="btn-upload" onclick="switchMode('upload')">📁 Загрузить файл</button>
+      <button class="btn" id="btn-webcam" onclick="switchMode('webcam')">📷 Веб-камера</button>
+    </div>
+
+    <!-- File upload -->
+    <div id="upload-section">
+      <label for="file-input">
+        <div class="upload-zone" id="drop-zone">
+          <span class="upload-icon">🖼️</span>
+          <p><strong>Перетащите изображение сюда</strong></p>
+          <p>или нажмите для выбора файла</p>
+          <p style="margin-top:8px;font-size:11px;">JPG, PNG, GIF, WEBP</p>
+        </div>
+      </label>
+      <input type="file" id="file-input" accept="image/*" onchange="handleFileSelect(event)">
+      <div id="preview-container">
+        <img id="preview-image" alt="Предпросмотр" />
+      </div>
+      <button class="btn-primary" id="classify-btn" onclick="classifyImage()" disabled>
+        ⚡ Распознать объект
+      </button>
+    </div>
+
+    <!-- Webcam -->
+    <div id="webcam-section" style="display:none;">
+      <div id="webcam-container"></div>
+      <button class="btn-primary" id="webcam-btn" onclick="toggleWebcam()">
+        📷 Запустить камеру
+      </button>
+    </div>
+
+    <div id="status"></div>
+  </div>
+
+  <!-- Results -->
+  <div class="card">
+    <div class="card-title">Результаты распознавания</div>
+    <div id="results-area">
+      <div id="results-placeholder">
+        <div class="placeholder-icon">🧠</div>
+        <p>Загрузите изображение или включите камеру,</p>
+        <p>чтобы модель начала работу</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  TEACHABLE MACHINE · TENSORFLOW.JS · 2025
+</footer>
+
+<script>
+  // ── CONFIG ──────────────────────────────────────────────────────────────
+  const MODEL_URL = './model/';  // путь к папке с model.json
+  // ────────────────────────────────────────────────────────────────────────
+
+  let model = null;
+  let webcam = null;
+  let animFrame = null;
+  let currentMode = 'upload';
+  let uploadedImage = null;
+
+  // Class emojis (can be extended)
+  const classEmojis = {
+    'кошка': '🐱', 'cat': '🐱',
+    'собака': '🐶', 'dog': '🐶',
+    'ничего': '⬛', 'nothing': '⬛', 'background': '⬛',
+    'человек': '🧑', 'person': '🧑',
+    'птица': '🐦', 'bird': '🐦',
+  };
+
+  function getEmoji(name) {
+    const key = name.toLowerCase();
+    for (const [k, v] of Object.entries(classEmojis)) {
+      if (key.includes(k)) return v;
+    }
+    return '🔍';
+  }
+
+  // ── LOAD MODEL ──────────────────────────────────────────────────────────
+  async function loadModel() {
+    setStatus('Загрузка модели…', 'loading');
+    try {
+      const modelURL = MODEL_URL + 'model.json';
+      const metaURL  = MODEL_URL + 'metadata.json';
+      model = await tmImage.load(modelURL, metaURL);
+      setStatus('✓ Модель загружена: ' + model.getTotalClasses() + ' класса(ов)', 'success');
+      document.getElementById('classify-btn').disabled = false;
+      return true;
+    } catch (e) {
+      setStatus('⚠ Модель не найдена. Убедитесь что папка model/ существует рядом с index.html', 'error');
+      return false;
+    }
+  }
+
+  // ── FILE UPLOAD ─────────────────────────────────────────────────────────
+  function handleFileSelect(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const img = document.getElementById('preview-image');
+      img.src = ev.target.result;
+      document.getElementById('preview-container').style.display = 'block';
+      uploadedImage = img;
+      document.getElementById('classify-btn').disabled = !model;
+      if (!model) loadModel();
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Drag & drop
+  const dropZone = document.getElementById('drop-zone');
+  dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    dropZone.classList.remove('drag-over');
+    const file = e.dataTransfer.files[0];
+    if (file && file.type.startsWith('image/')) {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = document.getElementById('preview-image');
+        img.src = ev.target.result;
+        document.getElementById('preview-container').style.display = 'block';
+        uploadedImage = img;
+        document.getElementById('classify-btn').disabled = !model;
+        if (!model) loadModel();
+      };
+      reader.readAsDataURL(file);
+    }
+  });
+
+  async function classifyImage() {
+    if (!model || !uploadedImage) return;
+    setStatus('Анализирую…', 'loading');
+    try {
+      const predictions = await model.predict(uploadedImage);
+      renderResults(predictions);
+      setStatus('', '');
+    } catch(e) {
+      setStatus('Ошибка: ' + e.message, 'error');
+    }
+  }
+
+  // ── WEBCAM ──────────────────────────────────────────────────────────────
+  let webcamRunning = false;
+
+  async function toggleWebcam() {
+    if (webcamRunning) {
+      stopWebcam();
+    } else {
+      await startWebcam();
+    }
+  }
+
+  async function startWebcam() {
+    if (!model) {
+      const ok = await loadModel();
+      if (!ok) return;
+    }
+    try {
+      const size = 320;
+      webcam = new tmImage.Webcam(size, size, true);
+      await webcam.setup();
+      await webcam.play();
+      document.getElementById('webcam-container').innerHTML = '';
+      document.getElementById('webcam-container').appendChild(webcam.canvas);
+      document.getElementById('webcam-container').style.display = 'block';
+      document.getElementById('webcam-btn').textContent = '⏹ Остановить камеру';
+      webcamRunning = true;
+      loopWebcam();
+    } catch(e) {
+      setStatus('Нет доступа к камере: ' + e.message, 'error');
+    }
+  }
+
+  async function loopWebcam() {
+    if (!webcamRunning) return;
+    webcam.update();
+    const preds = await model.predict(webcam.canvas);
+    renderResults(preds);
+    animFrame = requestAnimationFrame(loopWebcam);
+  }
+
+  function stopWebcam() {
+    webcamRunning = false;
+    if (animFrame) cancelAnimationFrame(animFrame);
+    if (webcam) webcam.stop();
+    document.getElementById('webcam-container').style.display = 'none';
+    document.getElementById('webcam-btn').textContent = '📷 Запустить камеру';
+  }
+
+  // ── RENDER RESULTS ──────────────────────────────────────────────────────
+  function renderResults(predictions) {
+    const area = document.getElementById('results-area');
+    const sorted = [...predictions].sort((a,b) => b.probability - a.probability);
+    const top = sorted[0];
+
+    let html = `
+      <div class="winner-box">
+        <span class="winner-icon">${getEmoji(top.className)}</span>
+        <div>
+          <div class="winner-label">Распознано</div>
+          <div class="winner-name">${top.className}</div>
+        </div>
+      </div>
+      <div class="result-header">
+        <div class="card-title" style="margin:0">Все классы</div>
+        <div class="confidence-label">уверенность</div>
+      </div>
+    `;
+
+    sorted.forEach((p, i) => {
+      const pct = (p.probability * 100).toFixed(1);
+      html += `
+        <div class="result-item">
+          <div class="result-row">
+            <span class="class-name">${getEmoji(p.className)} ${p.className}</span>
+            <span class="class-pct">${pct}%</span>
+          </div>
+          <div class="bar-track">
+            <div class="bar-fill ${i===0?'top':''}" style="width:${pct}%"></div>
+          </div>
+        </div>
+      `;
+    });
+
+    area.innerHTML = html;
+  }
+
+  // ── HELPERS ──────────────────────────────────────────────────────────────
+  function switchMode(mode) {
+    currentMode = mode;
+    stopWebcam();
+    document.getElementById('upload-section').style.display = mode==='upload' ? 'block' : 'none';
+    document.getElementById('webcam-section').style.display = mode==='webcam' ? 'block' : 'none';
+    document.getElementById('btn-upload').classList.toggle('active', mode==='upload');
+    document.getElementById('btn-webcam').classList.toggle('active', mode==='webcam');
+    if (mode==='webcam' && !model) loadModel();
+  }
+
+  function setStatus(msg, type) {
+    const el = document.getElementById('status');
+    el.textContent = msg;
+    el.className = type;
+    el.style.display = msg ? 'block' : 'none';
+  }
+
+  // Auto-load model on page open
+  window.addEventListener('load', () => loadModel());
+</script>
+</body>
+</html>

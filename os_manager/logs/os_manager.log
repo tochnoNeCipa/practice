@@ -1,0 +1,56 @@
+2026-05-19 04:37:02 | INFO | test | Info msg
+2026-05-19 04:37:02 | WARNING | test | Warning msg
+2026-05-19 04:37:02 | ERROR | test | Error msg
+2026-05-19 04:37:02 | CRITICAL | test | Critical msg
+2026-05-19 04:37:04 | INFO | system_info | Выведена информация об ОС
+2026-05-19 04:37:04 | INFO | system_info | RAM использовано: 256.78 MB / 3.91 GB
+2026-05-19 04:37:06 | INFO | process_manager | Вывод списка процессов: 56 шт., сортировка=ram
+2026-05-19 10:11:26 | INFO | system_info | Выведена информация об ОС
+2026-05-19 10:11:27 | INFO | system_info | CPU загрузка: 0.9%
+2026-05-19 10:11:28 | INFO | system_info | RAM использовано: 8.01 GB / 15.37 GB
+2026-05-19 10:11:28 | INFO | system_info | Внешний IP: 185.215.160.206
+2026-05-19 10:52:08 | INFO | system_info | Выведена информация об ОС
+2026-05-19 10:52:09 | INFO | system_info | CPU загрузка: 1.8%
+2026-05-19 10:52:09 | INFO | system_info | RAM использовано: 8.21 GB / 15.37 GB
+2026-05-19 10:52:10 | INFO | system_info | Внешний IP: 185.215.160.206
+2026-05-19 10:52:23 | INFO | process_manager | Вывод списка процессов: 233 шт., сортировка=name
+2026-05-19 11:16:47 | INFO | system_info | Выведена информация об ОС
+2026-05-19 11:16:48 | INFO | system_info | CPU загрузка: 2.0%
+2026-05-19 11:16:49 | INFO | system_info | RAM использовано: 9.31 GB / 15.37 GB
+2026-05-19 11:16:49 | INFO | system_info | Внешний IP: 185.215.160.206
+2026-05-19 11:17:56 | INFO | process_manager | Вывод списка процессов: 243 шт., сортировка=name
+2026-05-20 09:13:11 | INFO | file_manager | Просмотр директории: C:\Users\Амангелдик\Desktop\Практика Алгоритмизация\os_manager, объектов: 10
+2026-05-20 09:14:04 | INFO | file_manager | Переход в директорию: C:\Users\Амангелдик\Desktop\Практика Алгоритмизация\visual_sort
+2026-05-20 09:14:15 | INFO | file_manager | Дерево директорий: C:\Users\Амангелдик\Desktop\Практика Алгоритмизация\visual_sort, глубина=2
+2026-05-20 09:14:44 | INFO | file_manager | Создана папка: C:\Users\Амангелдик\Desktop\Практика Алгоритмизация\visual_sort\test
+2026-05-20 09:16:09 | INFO | file_manager | Удалена папка: C:\Users\Амангелдик\Desktop\Практика Алгоритмизация\visual_sort\test
+2026-05-20 09:16:52 | INFO | file_manager | Поиск '.py' в C:\Users\Амангелдик\Desktop\Практика Алгоритмизация\visual_sort: найдено 0
+2026-05-20 09:17:08 | INFO | file_manager | Переход в директорию: C:\Users\Амангелдик\Desktop\Практика Алгоритмизация\visual_sort
+2026-05-20 09:17:22 | INFO | file_manager | Поиск '*.py' в C:\Users\Амангелдик\Desktop\Практика Алгоритмизация\visual_sort: найдено 6
+2026-05-20 09:19:32 | INFO | file_manager | Статистика C:\Users\Амангелдик\Desktop\Практика Алгоритмизация\visual_sort: 11 файлов, 31.22 KB
+2026-05-20 09:20:04 | INFO | file_manager | Хэш файла main.py: MD5=c126f6c8...
+2026-05-20 09:20:38 | INFO | file_manager | Создан ZIP: C:\Users\Амангелдик\Desktop\Практика Алгоритмизация\visual_sort\vis_sort_test
+2026-05-20 09:20:59 | INFO | file_manager | Просмотр ZIP vis_sort_test: 15 файлов
+2026-05-20 09:21:27 | INFO | resource_monitor | Мониторинг ресурсов запущен
+2026-05-20 09:21:34 | INFO | resource_monitor | Мониторинг ресурсов остановлен
+2026-05-20 09:21:41 | INFO | resource_monitor | Мониторинг ресурсов запущен
+2026-05-20 09:22:21 | INFO | resource_monitor | Мониторинг ресурсов остановлен
+2026-05-20 09:22:29 | INFO | resource_monitor | Запись метрик в CSV: C:\Users\Амангелдик\Desktop\Практика Алгоритмизация\os_manager\metrics.csv
+2026-05-20 09:22:38 | INFO | resource_monitor | CSV статистика записана: C:\Users\Амангелдик\Desktop\Практика Алгоритмизация\os_manager\metrics.csv
+2026-05-20 09:23:10 | INFO | resource_monitor | Пороговые уведомления запущены: CPU>15.0%, RAM>15.0%
+2026-05-20 09:23:11 | WARNING | resource_monitor | ⚠ RAM превышен порог: 58.1% > 15.0%
+2026-05-20 09:23:18 | INFO | resource_monitor | Пороговые уведомления остановлены
+2026-05-20 09:23:23 | INFO | resource_monitor | Пороговые уведомления запущены: CPU>5.0%, RAM>5.0%
+2026-05-20 09:23:24 | WARNING | resource_monitor | ⚠ CPU превышен порог: 9.5% > 5.0%
+2026-05-20 09:23:24 | WARNING | resource_monitor | ⚠ RAM превышен порог: 58.3% > 5.0%
+2026-05-20 09:23:38 | INFO | resource_monitor | Пороговые уведомления остановлены
+2026-05-20 09:24:09 | INFO | task_scheduler | Добавлена задача 'test' тип=once param=5.0
+2026-05-20 09:24:14 | INFO | task_scheduler | Запуск задачи 'test': echo
+2026-05-20 09:24:14 | INFO | task_scheduler | Задача 'test' выполнена успешно
+2026-05-20 09:24:39 | INFO | task_scheduler | Просмотр списка задач: 1 шт.
+2026-05-20 09:25:44 | INFO | task_scheduler | Добавлена задача 'test2' тип=condition param=5.0
+2026-05-21 13:01:28 | INFO | system_info | Выведена информация об ОС
+2026-05-21 13:01:29 | INFO | system_info | CPU загрузка: 12.4%
+2026-05-21 13:01:30 | INFO | system_info | RAM использовано: 12.12 GB / 15.37 GB
+2026-05-21 13:01:30 | INFO | system_info | Внешний IP: 185.215.160.206
+2026-05-21 13:02:26 | INFO | process_manager | Вывод списка процессов: 273 шт., сортировка=cpu

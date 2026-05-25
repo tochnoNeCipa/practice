@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Pose AI</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tensorflow/tfjs@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@teachablemachine/pose@latest"></script>
+
+  <style>
+    body{
+      background:#111;
+      color:white;
+      text-align:center;
+      font-family:Arial;
+    }
+
+    canvas{
+      margin-top:20px;
+      border-radius:20px;
+    }
+
+    #label-container{
+      margin-top:20px;
+      font-size:24px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>Pose Recognition</h1>
+
+<canvas id="canvas"></canvas>
+
+<div id="label-container"></div>
+
+<script>
+
+const modelURL = "./model.json";
+const metadataURL = "./metadata.json";
+
+let model, webcam, ctx, labelContainer, maxPredictions;
+
+async function init() {
+
+  model = await tmPose.load(modelURL, metadataURL);
+
+  maxPredictions = model.getTotalClasses();
+
+  const size = 500;
+  const flip = true;
+
+  webcam = new tmPose.Webcam(size, size, flip);
+
+  await webcam.setup();
+  await webcam.play();
+
+  window.requestAnimationFrame(loop);
+
+  const canvas = document.getElementById("canvas");
+
+  canvas.width = size;
+  canvas.height = size;
+
+  ctx = canvas.getContext("2d");
+
+  labelContainer = document.getElementById("label-container");
+
+  for (let i = 0; i < maxPredictions; i++) {
+    labelContainer.appendChild(document.createElement("div"));
+  }
+}
+
+async function loop() {
+
+  webcam.update();
+
+  await predict();
+
+  window.requestAnimationFrame(loop);
+}
+
+async function predict() {
+
+  const { pose, posenetOutput } =
+      await model.estimatePose(webcam.canvas);
+
+  const prediction =
+      await model.predict(posenetOutput);
+
+  for (let i = 0; i < maxPredictions; i++) {
+
+    const classPrediction =
+      prediction[i].className +
+      ": " +
+      (prediction[i].probability * 100).toFixed(1) +
+      "%";
+
+    labelContainer.childNodes[i].innerHTML =
+      classPrediction;
+  }
+
+  drawPose(pose);
+}
+
+function drawPose(pose) {
+
+  if (webcam.canvas) {
+
+    ctx.drawImage(webcam.canvas, 0, 0);
+
+    if (pose) {
+
+      const minPartConfidence = 0.5;
+
+      tmPose.drawKeypoints(
+        pose.keypoints,
+        minPartConfidence,
+        ctx
+      );
+
+      tmPose.drawSkeleton(
+        pose.keypoints,
+        minPartConfidence,
+        ctx
+      );
+    }
+  }
+}
+
+init();
+
+</script>
+
+</body>
+</html>
